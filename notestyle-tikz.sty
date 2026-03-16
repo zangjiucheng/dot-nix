@@ -2,6 +2,7 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{notestyle-tikz}[2025/09/03 v1.0 TikZ helpers]
 \RequirePackage{tikz}
+\RequirePackage{xparse}
 \usetikzlibrary{positioning,shapes,fit,arrows,shapes.geometric}
 
 % circled macro
@@ -12,8 +13,13 @@
 }
 
 % amatrix environment
-\newenvironment{amatrix}[1]{%
-  \left[\begin{array}{@{}*{#1}{c}|c@{}}
-}{%
-  \end{array}\right]
-}
+\NewDocumentEnvironment{amatrix}{ O{4} g +b }{%
+  \IfNoValueTF{#2}{%
+    \def\as@amatrixcols{#1}%
+  }{%
+    \def\as@amatrixcols{#2}%
+  }%
+  \left[\begin{array}{@{}*{\numexpr\as@amatrixcols-1\relax}{c}|c@{}}%
+    #3
+  \end{array}\right]%
+}{}

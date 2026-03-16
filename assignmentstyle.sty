@@ -90,17 +90,18 @@
 \newcommand{\cv}[1]{\begin{bmatrix} #1 \end{bmatrix}}
 \NewDocumentEnvironment{amatrix}{ O{4} g +b }
 {
+  % `amatrix` accepts either `\begin{amatrix}` (default 4 total columns)
+  % or an explicit total column count via `[]` or `{}`.
   \IfNoValueTF{#2}
   {
-    \left[\begin{array}{@{}*{\numexpr#1-1\relax}{c}|c@{}}
-      #3
-    \end{array}\right]
+    \def\as@amatrixcols{#1}
   }
   {
-    \left[\begin{array}{@{}*{\numexpr#2-1\relax}{c}|c@{}}
-      #3
-    \end{array}\right]
+    \def\as@amatrixcols{#2}
   }
+  \left[\begin{array}{@{}*{\numexpr\as@amatrixcols-1\relax}{c}|c@{}}
+    #3
+  \end{array}\right]
 }
 {}
 \newcommand{\am}[2]{\begin{amatrix}{#1} #2 \end{amatrix}}
