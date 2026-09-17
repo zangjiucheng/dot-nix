@@ -23,6 +23,10 @@
 \newcommand{\vecsym}[1]{\mathbf{#1}}
 \newcommand{\abs}[1]{\left|#1\right|}
 \DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclareMathOperator{\diag}{Diag}
+
+% Optimization
+\DeclareMathOperator{\Lev}{Lev}
 
 % Number sets & probability
 \newcommand{\R}{\mathbb{R}}
@@ -32,11 +36,14 @@
 \newcommand{\C}{\mathbb{C}}
 \newcommand{\F}{\mathbb{F}}
 \newcommand{\K}{\mathbb{K}}
+% Symmetric matrices in math mode; retain the section symbol in text.
+\renewcommand{\S}{\ifmmode\mathbb{S}\else\textsection\fi}
 \newcommand{\mP}{\mathbb{P}}
 \newcommand{\Lap}{\mathcal{L}}
 \newcommand{\Prob}{\mathbb{P}}
 \newcommand{\E}{\mathbb{E}}
 \newcommand{\Var}{\operatorname{Var}}
+\DeclareMathOperator{\Cov}{Cov}
 
 % Group theory
 \newcommand{\acton}{\curvearrowright}

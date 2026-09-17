@@ -22,6 +22,17 @@ My LaTeX styles for University of Waterloo (3A term, v2). Two different style sy
 % + others: layout, sections, code, quotes, tikz, colors
 ```
 
+Math operators in `notestyle-math` (also loaded by `notestyle-all`):
+```latex
+\Lev(f, \alpha)   % level set
+\Cov(X, Y)        % covariance
+\diag(\lambda)    % diagonal matrix, rendered as Diag
+```
+These commands use upright lettering and mathematical operator spacing.
+
+Use `$\S^n$` for the blackboard-bold symmetric-matrix set. In text mode,
+`\S` retains the section symbol; `\textsection` is also available explicitly.
+
 ## Install
 
 ```sh
