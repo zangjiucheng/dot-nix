@@ -5,12 +5,24 @@
 \RequirePackage{pgfplots}
 \pgfplotsset{compat=1.18}
 \RequirePackage{xparse}
-\usetikzlibrary{positioning,shapes,fit,arrows,shapes.geometric,decorations.pathreplacing,patterns,calc}
+\usetikzlibrary{positioning,shapes,fit,arrows,shapes.geometric,decorations.pathreplacing,patterns,calc,tikzmark}
 
 % circled macro
 \newcommand{\circled}[1]{%
   \tikz[baseline=(char.base)]{%
     \node[shape=circle,draw,inner sep=2pt] (char) {#1};%
+  }%
+}
+
+% best-response markers (game theory): red square = P1, blue circle = P2
+\newcommand{\brone}[1]{%
+  \tikz[baseline=(brn.base)]{%
+    \node[draw=red,thick,shape=rectangle,inner sep=2pt] (brn) {#1};%
+  }%
+}
+\newcommand{\brtwo}[1]{%
+  \tikz[baseline=(brn.base)]{%
+    \node[draw=blue,thick,shape=ellipse,inner sep=1pt] (brn) {#1};%
   }%
 }
 
