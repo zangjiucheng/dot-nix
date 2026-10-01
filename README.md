@@ -33,6 +33,13 @@ These commands use upright lettering and mathematical operator spacing.
 Use `$\S^n$` for the blackboard-bold symmetric-matrix set. In text mode,
 `\S` retains the section symbol; `\textsection` is also available explicitly.
 
+Auction notation in `notestyle-math`:
+```latex
+$\highestbid = \max_i b_i$  % crossed b: a stroke through the upright stem
+```
+`\highestbid` takes no argument and works in text and math mode.
+It uses the TIPA crossed-b glyph; the module loads `tipa` automatically.
+
 ## Install
 
 ```sh
