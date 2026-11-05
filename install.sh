@@ -2,7 +2,7 @@
 # install.sh — Install LaTeX style files into your local texmf tree
 # Works on macOS (MacTeX) and Linux (TeX Live/MiKTeX).
 # Usage:
-#   bash install.sh                 # install *.sty in current dir (or notestyle-modular.zip if present)
+#   bash install.sh                 # install *.sty beside this script
 #   bash install.sh --prefix DIR    # install into DIR instead of auto TEXMFHOME
 #   bash install.sh --uninstall     # remove installed notestyle directory
 #   bash install.sh --update        # refresh installation with new changes
@@ -14,124 +14,59 @@
 #     macOS (MacTeX):  ~/Library/texmf/tex/latex/notestyle/
 #     Linux (TeX Live): ~/texmf/tex/latex/notestyle/
 # - Installs both assignmentstyle.sty and notestyle-*.sty (two different style systems)
-# - The script prefers notestyle-modular.zip if found, otherwise copies all *.sty in the current directory.
+# - Sources are resolved relative to this script, regardless of the working directory.
 
 set -euo pipefail
-
 DRYRUN=0
 UNINSTALL=0
 UPDATE=0
 PREFIX=""
-PKGDIR="notestyle"
-SRC_ZIP="notestyle-modular.zip"
-
-log() { echo "[*] $*"; }
-warn() { echo "[!] $*" >&2; }
-die() { echo "[x] $*" >&2; exit 1; }
-run() { [[ "$DRYRUN" -eq 1 ]] && echo "DRYRUN: $*" || eval "$@"; }
-
+SOURCE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+log() { printf '[*] %s\n' "$*"; }
+die() { printf '[x] %s\n' "$*" >&2; exit 1; }
+run() {
+  if [[ "$DRYRUN" -eq 1 ]]; then
+    printf 'DRYRUN:'; printf ' %q' "$@"; printf '\n'
+  else
+    "$@"
+  fi
+}
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --dry-run) DRYRUN=1; shift ;;
     --uninstall) UNINSTALL=1; shift ;;
     --update) UPDATE=1; shift ;;
-    --prefix) PREFIX="${2:-}"; [[ -z "${PREFIX}" ]] && die "--prefix needs a directory"; shift 2 ;;
-    --help|-h) grep '^# ' "$0" | sed 's/^# //'; exit 0 ;;
+    --prefix) [[ $# -ge 2 && -n "$2" ]] || die '--prefix needs a directory'; PREFIX="$2"; shift 2 ;;
+    --help|-h) sed -n 's/^# //p' "$0"; exit 0 ;;
     *) die "Unknown argument: $1" ;;
   esac
 done
-
-OS="$(uname -s || true)"
-case "$OS" in
-  Darwin) default_texmfhome="$HOME/Library/texmf" ;;
-  Linux)  default_texmfhome="$HOME/texmf" ;;
-  *) default_texmfhome="$HOME/texmf" ;;
-esac
-
-# If kpsewhich is available, prefer its TEXMFHOME value
-if command -v kpsewhich >/dev/null 2>&1; then
-  kp_home="$(kpsewhich -var-value=TEXMFHOME 2>/dev/null || true)"
-  if [[ -n "${kp_home:-}" ]]; then
-    default_texmfhome="$kp_home"
+[[ "$UNINSTALL" -eq 0 || "$UPDATE" -eq 0 ]] || die '--uninstall and --update are mutually exclusive'
+if [[ -z "$PREFIX" ]]; then
+  if command -v kpsewhich >/dev/null 2>&1; then
+    PREFIX="$(kpsewhich -var-value=TEXMFHOME)"
+  fi
+  if [[ -z "$PREFIX" ]]; then
+    case "$(uname -s)" in
+      Darwin) PREFIX="$HOME/Library/texmf" ;;
+      *) PREFIX="$HOME/texmf" ;;
+    esac
   fi
 fi
-
-TEXMFHOME="${PREFIX:-$default_texmfhome}"
-TARGET="$TEXMFHOME/tex/latex/$PKGDIR"
-
+TARGET="$PREFIX/tex/latex/notestyle"
 if [[ "$UNINSTALL" -eq 1 ]]; then
-  if [[ -d "$TARGET" ]]; then
-    log "Removing $TARGET"
-    run "rm -rf \"$TARGET\""
-  else
-    warn "Nothing to remove at $TARGET"
-  fi
-elif [[ "$UPDATE" -eq 1 ]]; then
-  if [[ -d "$TARGET" ]]; then
-    log "Updating existing installation at $TARGET"
-    run "mkdir -p \"$TARGET\""
-    
-    if [[ -f "$SRC_ZIP" ]]; then
-      log "Found $SRC_ZIP — extracting into $TARGET"
-      if [[ "$DRYRUN" -eq 1 ]]; then
-        echo "DRYRUN: unzip -o \"$SRC_ZIP\" -d \"$TARGET\""
-      else
-        unzip -o "$SRC_ZIP" -d "$TARGET" >/dev/null
-      fi
-    else
-      count=$(ls *.sty 2>/dev/null | wc -l | tr -d ' ')
-      [[ "$count" -gt 0 ]] || die "No .sty files here and $SRC_ZIP not present."
-      log "Copying $(ls *.sty | wc -w) .sty file(s) to $TARGET"
-      run "cp -f *.sty \"$TARGET/\""
-    fi
-  else
-    log "No existing installation found at $TARGET. Use regular install instead."
-    exit 1
-  fi
+  run rm -rf -- "$TARGET"
 else
-  log "Installing to: $TARGET"
-  run "mkdir -p \"$TARGET\""
-
-  if [[ -f "$SRC_ZIP" ]]; then
-    log "Found $SRC_ZIP — extracting into $TARGET"
-    if [[ "$DRYRUN" -eq 1 ]]; then
-      echo "DRYRUN: unzip -o \"$SRC_ZIP\" -d \"$TARGET\""
-    else
-      unzip -o "$SRC_ZIP" -d "$TARGET" >/dev/null
-    fi
-  else
-    count=$(ls *.sty 2>/dev/null | wc -l | tr -d ' ')
-    [[ "$count" -gt 0 ]] || die "No .sty files here and $SRC_ZIP not present."
-    log "Copying $(ls *.sty | wc -w) .sty file(s) to $TARGET"
-    run "cp -f *.sty \"$TARGET/\""
-  fi
+  [[ "$UPDATE" -eq 0 || -d "$TARGET" ]] || die "No installation at $TARGET; install first"
+  shopt -s nullglob
+  sources=("$SOURCE_DIR/"*.sty)
+  [[ ${#sources[@]} -gt 0 ]] || die "No .sty files in $SOURCE_DIR"
+  run mkdir -p -- "$TARGET"
+  run cp -f -- "${sources[@]}" "$TARGET/"
 fi
-
-# Refresh ONLY the user tree to avoid permission errors
-refresh_user_db() {
-  if command -v mktexlsr >/dev/null 2>&1; then
-    log "Refreshing filename database for TEXMFHOME: $TEXMFHOME"
-    run "mktexlsr \"$TEXMFHOME\""
-  elif command -v texhash >/dev/null 2>&1; then
-    log "Refreshing filename database for TEXMFHOME with texhash: $TEXMFHOME"
-    run "texhash \"$TEXMFHOME\""
-  elif command -v initexmf >/dev/null 2>&1; then
-    # MiKTeX fallback; usually Windows, but keep for completeness
-    log "Refreshing filename database with initexmf --update-fndb"
-    run "initexmf --update-fndb"
-  else
-    warn "No mktexlsr/texhash/initexmf found. You may not need to refresh for TEXMFHOME."
-  fi
-}
-
-refresh_user_db
-
-if [[ "$UNINSTALL" -eq 1 ]]; then
-  log "Uninstall complete."
-elif [[ "$UPDATE" -eq 1 ]]; then
-  log "Update complete. Try using: \\usepackage{notestyle-all} or \\usepackage{assignmentstyle}"
-  log "Updated at: $TARGET"
-else
-  log "Install complete. Try using: \\usepackage{notestyle-all} or \\usepackage{assignmentstyle}"
-  log "Installed at: $TARGET"
+if command -v mktexlsr >/dev/null 2>&1; then
+  run mktexlsr "$PREFIX"
+elif command -v texhash >/dev/null 2>&1; then
+  run texhash "$PREFIX"
 fi
+log "Complete: $TARGET"

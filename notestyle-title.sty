@@ -1,0 +1,43 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{notestyle-title}[2026/11/04 v2.0 NoteStyle module]
+\RequirePackage{subfiles}
+% subfiles invokes this handler inside its existing inclusion group.
+% Hook the handler instead of wrapping the public argument-scanning commands.
+\AddToHook{cmd/subfiles@handleSubDocument/before}{\let\maketitle\relax}
+% For new documents: \notestylesubtitle uses the official conditional interface.
+\newcommand{\notestylesubtitle}{\ifSubfilesClassLoaded{\maketitle}{}}
+% Title page layout
+\makeatletter
+\renewcommand{\maketitle}{%
+  \let\ns@restoreanchors\relax
+  \@ifpackageloaded{hyperref}{%
+    \ifHy@pageanchor
+      \hypersetup{pageanchor=false}%
+      \def\ns@restoreanchors{\hypersetup{pageanchor=true}}%
+    \fi
+  }{}%
+  \begin{titlepage}
+    \thispagestyle{empty}%
+    \vspace*{\fill}%
+    \begin{center}
+      {\LARGE\bfseries\@title\par}%
+      \vspace{0.75\baselineskip}%
+      {\large\@author\par}%
+      {\large\@date\par}%
+    \end{center}
+    \vspace*{\fill}%
+    \ifx\@empty\@thanks\else
+      \begingroup
+      \footnotesize\@thanks
+      \endgroup
+    \fi
+  \end{titlepage}\ns@restoreanchors
+  \setcounter{footnote}{0}%
+  \global\let\@title\@empty
+  \global\let\@author\@empty
+  \global\let\@date\@empty
+  \global\let\@thanks\@empty
+}
+\makeatother
+
+

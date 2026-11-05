@@ -1,10 +1,13 @@
 % notestyle-boxes.sty — accent-colour-matched boxes for notes & math
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{notestyle-boxes}[2025/09/03 v4.0 Accent-colour-matched boxes]
+\RequirePackage{notestyle-base}
 \RequirePackage[most]{tcolorbox}
 \RequirePackage{xcolor}
 \RequirePackage{xparse}
 
+\newif\ifns@compactboxes
+\DeclareOption{compact}{\ns@compactboxestrue}
 \newif\ifns@coreonly
 \DeclareOption{coreonly}{\ns@coreonlytrue}
 \DeclareOption*{\PackageWarning{notestyle-boxes}{Unknown option `\CurrentOption' ignored}}
@@ -126,14 +129,14 @@
   \NewDocumentCommand{\trick}{+m}{\begin{trickbox}#1\end{trickbox}}
 
   % Ignored boxes (no output)
-  \newenvironment{egbox}[1][]{\ignorespaces}{\ignorespacesafterend}
-  \newenvironment{pfbox}[1][]{\ignorespaces}{\ignorespacesafterend}
-  \newenvironment{notebox}[1][]{\ignorespaces}{\ignorespacesafterend}
-  \newenvironment{corbox}[1]{\ignorespaces}{\ignorespacesafterend}
-  \newenvironment{recbox}[1][]{\ignorespaces}{\ignorespacesafterend}
-  \newenvironment{formulabox}[1][]{\ignorespaces}{\ignorespacesafterend}
-  \newenvironment{tipbox}[1][]{\ignorespaces}{\ignorespacesafterend}
-  \newenvironment{exercisebox}[1][]{\ignorespaces}{\ignorespacesafterend}
+  \NewDocumentEnvironment{egbox}{O{} +b}{}{}
+  \NewDocumentEnvironment{pfbox}{O{} +b}{}{}
+  \NewDocumentEnvironment{notebox}{O{} +b}{}{}
+  \NewDocumentEnvironment{corbox}{m +b}{}{}
+  \NewDocumentEnvironment{recbox}{O{} +b}{}{}
+  \NewDocumentEnvironment{formulabox}{O{} +b}{}{}
+  \NewDocumentEnvironment{tipbox}{O{} +b}{}{}
+  \NewDocumentEnvironment{exercisebox}{O{} +b}{}{}
 
   \NewDocumentCommand{\eg}{+m}{}
   \NewDocumentCommand{\pf}{+m}{}
@@ -169,7 +172,7 @@
   \NewDocumentCommand{\lema}{m +m}{%
     \refstepcounter{nslemma}%
     \begin{lemabox}{\thenslemma\ns@appendtitle{#1}}#2\end{lemabox}}
-  \NewDocumentCommand{\pf}{+m}{\begin{pfbox}#1\par\medskip\hfill$\qed$\end{pfbox}}
+  \NewDocumentCommand{\pf}{+m}{\begin{pfbox}\pushQED{\qed}#1\popQED\end{pfbox}}
   \NewDocumentCommand{\defn}{O{} +m}{%
     \refstepcounter{nsdefn}%
     \begin{defbox}
@@ -186,4 +189,8 @@
   \NewDocumentCommand{\warn}{+m}{\begin{warnbox}#1\end{warnbox}}
   \NewDocumentCommand{\trick}{+m}{\begin{trickbox}#1\end{trickbox}}
   \NewDocumentCommand{\exercise}{+m}{\begin{exercisebox}#1\end{exercisebox}}
+\fi
+
+\ifns@compactboxes
+\tcbset{nsbase/.append style={before skip=4pt,after skip=5pt,boxsep=0.6ex,before upper=\setlength{\parskip}{0.4\baselineskip}}}
 \fi

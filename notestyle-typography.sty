@@ -1,0 +1,14 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{notestyle-typography}[2026/11/04 v2.0 NoteStyle module]
+\newif\ifns@compact
+\DeclareOption{compact}{\ns@compacttrue}
+\ProcessOptions\relax
+\RequirePackage{setspace}
+\RequirePackage{microtype}
+\ifns@compact
+  \setstretch{1.05}
+  \setlength{\parskip}{0.4\baselineskip}
+\else
+  \setstretch{1.2}
+  \setlength{\parskip}{\baselineskip}
+\fi

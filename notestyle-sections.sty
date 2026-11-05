@@ -1,6 +1,9 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{notestyle-sections}[2025/11/06 v1.2 Section-as-chapter headings]
 
+\newif\ifns@compactsections
+\DeclareOption{compact}{\ns@compactsectionstrue}
+\ProcessOptions\relax
 \RequirePackage{titlesec}
 \RequirePackage{xcolor}
 
@@ -40,3 +43,8 @@
 % lower levels (optional)
 % \titleformat{\subsection}{\sffamily\bfseries\large}{\thesubsection}{0.6em}{}%
 % \titleformat{\subsubsection}{\sffamily\bfseries}{\thesubsubsection}{0.6em}{}%
+
+\ifns@compactsections
+  \titleformat{\section}{\sffamily\Large\bfseries}{\thesection}{0.6em}{}
+  \titlespacing*{\section}{0pt}{2ex}{1ex}
+\fi

@@ -2,15 +2,17 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{notestyle-math}[2025/09/03 v1.0 Math macros]
 
+\RequirePackage{notestyle-base}
+
 % Sequences/limits
-\newcommand{\seq}[1]{$\{#1\}$}
-\newcommand{\limxa}{$\lim_{x \to a}$}
-\newcommand{\ninf}{$\lim_{n \to \infty}$}
+\newcommand{\seq}[1]{\ensuremath{\{#1\}}}
+\newcommand{\limxa}{\ensuremath{\lim_{x \to a}}}
+\newcommand{\ninf}{\ensuremath{\lim_{n \to \infty}}}
 
 % mathcal variants
 \DeclareMathAlphabet{\pazocal}{OMS}{zplm}{m}{n}
 \newcommand{\Lb}{\pazocal{L}}
-\newcommand{\curly}[1]{\ensuremath\mathdutchcal{#1}}
+\newcommand{\curly}[1]{\ensuremath{\mathdutchcal{#1}}}
 \newcommand{\tabin}{\hangindent 2em \hangafter=0}
 
 % Calculus & linear algebra

@@ -1,10 +1,6 @@
-% notestyle-layout.sty — page geometry & spacing
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{notestyle-layout}[2025/09/03 v1.0 Layout]
-
-\setlength{\textwidth}{15cm}
-\setlength{\textheight}{21.3cm}
-\setlength{\evensidemargin}{6mm}
-\setlength{\oddsidemargin}{6mm}
-\setlength{\topmargin}{-1.1cm}
-\setlength{\parskip}{3ex}
+\ProvidesPackage{notestyle-layout}[2026/11/04 v2.0 NoteStyle module]
+\RequirePackage{geometry}
+% Preserve the previous text block and offsets on the selected paper size.
+\geometry{textwidth=15cm,textheight=21.3cm,left=\dimexpr1in+6mm\relax,
+  top=\dimexpr1in-1.1cm+\headheight+\headsep\relax}
